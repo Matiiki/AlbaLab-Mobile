@@ -93,23 +93,51 @@ Repository / cliente Retrofit / DAO
           └── Room (SQLite local)
 ```
 
+**Carpetas del proyecto:**
+
+| Ruta | Contenido |
+| --- | --- |
+| `app/src/main/` | Código y recursos de la aplicación Android |
+| `app/src/test/` | Pruebas unitarias; sus paquetes reflejan los del código probado |
+| `app/src/androidTest/` | Pruebas que requieren dispositivo o emulador |
+| `app/release/` | APK firmado conservado para la entrega |
+| `docs/evidencias/` | Capturas y evidencias de la evaluación |
+| `gradle/` | Wrapper y catálogo de versiones de dependencias |
+
 **Paquetes principales** bajo `app/src/main/java/com/example/albalab/`:
 
-```text
-com.example.albalab/
-├── MainActivity.kt
-├── ui/
-│   ├── App.kt
-│   ├── components/           # Barra superior, drawer y componentes reutilizables
-│   ├── screens/              # Inicio, productos, carrito, Webpay, donaciones, etc.
-│   └── theme/
-├── viewmodel/                # Estados de aplicación, compras, usuarios y administración
-├── data/
-│   ├── local/                # Room: entidades, DAO y base de datos
-│   └── repository/           # Repositorios locales y remotos
-├── model/                    # Modelos y DTO
-└── network/                  # Interfaces Retrofit y configuración de clientes
-```
+| Ruta | Responsabilidad |
+| --- | --- |
+| `MainActivity.kt` | Punto de entrada Android |
+| `core/camera/` | Creación de URI para la cámara y FileProvider |
+| `data/local/` | Base de datos Room, DAO, entidades y relaciones |
+| `data/remote/` | Interfaces Retrofit, clientes HTTP y manejo de errores |
+| `data/remote/dto/` | Solicitudes y respuestas específicas de las APIs |
+| `data/repository/` | Acceso a datos locales y remotos |
+| `model/` | Modelos de la aplicación, formularios y modelos compartidos |
+| `ui/App.kt` | Navegación y composición principal |
+| `ui/components/` | Componentes visuales reutilizables |
+| `ui/screens/` | Pantallas agrupadas por función |
+| `ui/theme/` | Colores, tipografía y tema |
+| `ui/viewmodel/` | Estado y lógica de presentación |
+
+**Grupos de pantallas** dentro de `ui/screens/`:
+
+| Carpeta | Pantallas |
+| --- | --- |
+| `admin/` | Acceso, panel, productos y contenido de administración |
+| `auth/` | Inicio de sesión y registro |
+| `compra/` | Carrito, resumen y confirmación de compra |
+| `contacto/` | Formulario de contacto |
+| `donaciones/` | Donaciones, confirmación y colaboradores |
+| `inicio/` | Inicio y nosotros |
+| `pagos/` | Webpay |
+| `perfil/` | Perfil del usuario |
+| `productos/` | Catálogo de productos |
+
+Para agregar código, utiliza el paquete que corresponda a su carpeta y coloca las pruebas en la misma estructura bajo `app/src/test/java/`. Los modelos compartidos `ProductoModel`, `ProductoRequest` y `Usuario` permanecen en `model/` porque se utilizan tanto en la aplicación como en los contratos de red.
+
+Las carpetas `build/` y `app/build/` contienen archivos generados por Gradle: no son carpetas para organizar código manualmente. La reorganización no regenera ni reemplaza el APK firmado de `app/release/`; ese archivo corresponde a la entrega existente.
 
 ## Persistencia local y remota
 
@@ -166,7 +194,7 @@ Además de los microservicios propios, la aplicación consume una API pública d
 
 - **Proveedor:** ExchangeRate-API, endpoint público `open.er-api.com`.
 - **Solicitud utilizada:** `GET https://open.er-api.com/v6/latest/CLP`.
-- **Archivos:** `network/ExchangeRateApi.kt`, `data/repository/MonedaRepository.kt` y `viewmodel/ResumenCompraViewModel.kt`.
+- **Archivos:** `data/remote/ExchangeRateApi.kt`, `data/repository/MonedaRepository.kt` y `ui/viewmodel/ResumenCompraViewModel.kt`.
 - **Uso visual:** mostrar una referencia aproximada del total de compra en dólares estadounidenses (USD).
 
 El proyecto también incluye clientes para validación de correo/dominio y carga de imágenes; algunas integraciones son opcionales y requieren credenciales o configuración adicional. No es necesario activarlas para demostrar la API externa de cotización.
@@ -209,7 +237,7 @@ cd usuario-service
 
 ### 3. Configurar la IP del backend en Android
 
-Archivo: `app/src/main/java/com/example/albalab/network/RetrofitClient.kt`.
+Archivo: `app/src/main/java/com/example/albalab/data/remote/RetrofitClient.kt`.
 
 La versión revisada utiliza una variable `HOST` con una IP local. Ajustarla al entorno:
 
@@ -276,9 +304,9 @@ Ejemplo de verificación (ajustar ruta de Android SDK según el equipo):
 
 ### Evidencias
 
-- **Captura de verificación de firma:** [Ver evidencia](Evidencias/evidencia-firma-apk.png).
+- **Captura de verificación de firma:** [Ver evidencia](docs/evidencias/evidencia-firma-apk.png).
 - **APK instalable:** [Descargar desde el repositorio](app/release/app-release.apk).
-- **Captura del APK funcionando en emulador:** pendiente de agregar a `Evidencias/`.
+- **Captura del APK funcionando en emulador:** pendiente de agregar a `docs/evidencias/`.
 - **Captura que acredite la existencia del archivo `.jks`:** pendiente de agregar, sin mostrar datos sensibles.
 
 > **Seguridad de la firma:** el archivo `albalab-release.jks` y sus contraseñas se mantienen fuera del repositorio público. El docente debe indicar un canal **privado y autorizado** para la entrega de la llave, solicitada por la rúbrica. No publicar llaves privadas, contraseñas ni tokens en el README o en GitHub.

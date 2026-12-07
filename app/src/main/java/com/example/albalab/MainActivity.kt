@@ -1,5 +1,7 @@
 package com.example.albalab
 
+import com.example.albalab.ui.App
+
 import android.app.Activity
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -13,7 +15,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.albalab.ui.theme.AlbaLabTheme
-import com.example.albalab.viewmodel.ThemeViewModel
+import com.example.albalab.ui.viewmodel.ThemeViewModel
 import androidx.fragment.app.FragmentActivity
 
 class MainActivity : FragmentActivity() {

@@ -1,4 +1,4 @@
-package com.example.albalab.components
+package com.example.albalab.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
