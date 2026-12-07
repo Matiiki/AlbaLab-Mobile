@@ -1,6 +1,6 @@
 package com.example.albalab.data.repository
 
-import com.example.albalab.network.RetrofitClient
+import com.example.albalab.data.remote.RetrofitClient
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
