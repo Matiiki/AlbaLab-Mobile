@@ -214,7 +214,7 @@ fun RegistroScreen(
                 } else {
 
                     Text(
-                        "Mínimo 6 caracteres"
+                        "Mínimo 8 caracteres, con una letra y un número"
                     )
                 }
             }

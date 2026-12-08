@@ -11,7 +11,9 @@ import com.example.albalab.data.repository.ValidacionRepository
 import com.example.albalab.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(
+    private val emailValido: (String) -> Boolean = { Patterns.EMAIL_ADDRESS.matcher(it).matches() }
+) : ViewModel() {
 
     private val validacionRepository = ValidacionRepository()
 
@@ -31,6 +33,9 @@ class AuthViewModel : ViewModel() {
 
     // Token JWT de la sesión normal
     var token by mutableStateOf("")
+        private set
+
+    var rol by mutableStateOf("USER")
         private set
 
     // Para evitar presionar varias veces el botón
@@ -80,9 +85,7 @@ class AuthViewModel : ViewModel() {
             valido = false
 
         } else if (
-            !Patterns.EMAIL_ADDRESS
-                .matcher(correoLimpio)
-                .matches()
+            !emailValido(correoLimpio)
         ) {
 
             errorEmail =
@@ -140,9 +143,7 @@ class AuthViewModel : ViewModel() {
             valido = false
 
         } else if (
-            !Patterns.EMAIL_ADDRESS
-                .matcher(correoLimpio)
-                .matches()
+            !emailValido(correoLimpio)
         ) {
 
             errorEmail =
@@ -151,22 +152,8 @@ class AuthViewModel : ViewModel() {
             valido = false
         }
 
-        if (password.isEmpty()) {
-
-            errorPassword =
-                "La contraseña es obligatoria"
-
-            valido = false
-
-        } else if (
-            password.length < 6
-        ) {
-
-            errorPassword =
-                "La contraseña debe tener al menos 6 caracteres"
-
-            valido = false
-        }
+        errorPassword = errorContrasenaNueva(password)
+        if (errorPassword != null) valido = false
 
         if (
             confirmarPassword.isEmpty()
@@ -243,6 +230,7 @@ class AuthViewModel : ViewModel() {
                 ) {
 
                     token = tokenRecibido
+                    rol = response.body()?.role ?: "USER"
                     onSuccess(tokenRecibido)
 
                 } else {

@@ -34,6 +34,8 @@ import com.example.albalab.ui.screens.contacto.ContactoScreen
 import com.example.albalab.ui.screens.donaciones.DonacionConfirmacionScreen
 import com.example.albalab.ui.screens.donaciones.DonacionesScreen
 import com.example.albalab.ui.screens.auth.LoginScreen
+import com.example.albalab.ui.screens.auth.RecuperarContrasenaScreen
+import com.example.albalab.ui.screens.admin.CuentasScreen
 import com.example.albalab.ui.screens.perfil.PerfilScreen
 import com.example.albalab.ui.screens.auth.RegistroScreen
 import com.example.albalab.ui.screens.compra.ResumenCompraScreen
@@ -415,14 +417,49 @@ fun App(
                                 appViewModel.pantallaPostLogin = "Inicio"
                                 appViewModel.pantallaActual = "AdminLogin"
                             },
-                            onLoginExitoso = { email, password, token ->
+                            onRecuperar = { appViewModel.pantallaActual = "RecuperarContrasena" },
+                            onLoginExitoso = { email, token, rol ->
                                 adminViewModel.cerrarSesion()
-                                appViewModel.iniciarSesion(email, password, token)
+                                appViewModel.iniciarSesion(email, token, rol)
                                 appViewModel.pantallaActual =
                                     appViewModel.pantallaPostLogin
                                 appViewModel.pantallaPostLogin = "Inicio"
                             }
                         )
+                    }
+
+                    "RecuperarContrasena" -> {
+                        RecuperarContrasenaScreen(
+                            modifier = Modifier.padding(innerPadding),
+                            onVolver = { appViewModel.pantallaActual = "Login" }
+                        )
+                    }
+
+                    "GestionCatalogo" -> {
+                        if (appViewModel.rolLogueado == "CATALOGO" && tokenLogueado.isNotBlank()) {
+                            AdminProductosScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                viewModel = adminProductoViewModel,
+                                token = tokenLogueado,
+                                onVolver = { appViewModel.pantallaActual = "Perfil" }
+                            )
+                        }
+                    }
+
+                    "CuentasSoporte", "CuentasAdmin" -> {
+                        val administrador = pantalla == "CuentasAdmin" && adminViewModel.estaLogueado
+                        val soporte = pantalla == "CuentasSoporte" && appViewModel.rolLogueado == "SOPORTE"
+                        val token = if (administrador) adminViewModel.token else tokenLogueado
+                        if ((administrador || soporte) && token.isNotBlank()) {
+                            CuentasScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                token = token,
+                                puedeCambiarRol = administrador,
+                                onVolver = {
+                                    appViewModel.pantallaActual = if (administrador) "AdminPanel" else "Perfil"
+                                }
+                            )
+                        }
                     }
 
                     "Registro" -> {
@@ -468,6 +505,9 @@ fun App(
                                         onGestionarProductos = {
                                             appViewModel.pantallaActual = "AdminProductos"
                                         },
+                                        onGestionarCuentas = {
+                                            appViewModel.pantallaActual = "CuentasAdmin"
+                                        },
                                         onCerrarSesion = {
                                             adminProductoViewModel.limpiarProductos()
                                             appViewModel.pantallaActual = "Inicio"
@@ -494,7 +534,10 @@ fun App(
                         PerfilScreen(
                             modifier = Modifier.padding(innerPadding),
                             email = emailLogueado,
-                            passwordRaw = appViewModel.passwordLogueada,
+                            token = tokenLogueado,
+                            rol = appViewModel.rolLogueado,
+                            onGestionarCatalogo = { appViewModel.pantallaActual = "GestionCatalogo" },
+                            onVerCuentas = { appViewModel.pantallaActual = "CuentasSoporte" },
                             modoOscuro = modoOscuro,
                             onModoOscuroChange = onModoOscuroChange,
                             misColaboraciones = misColaboraciones,
@@ -514,6 +557,7 @@ fun App(
                                 appViewModel.cerrarSesion()
                                 formularioViewModel.limpiarSesion()
                                 webpayViewModel.limpiarSesion()
+                                adminProductoViewModel.limpiarProductos()
                                 appViewModel.pantallaActual = "Inicio"
                             }
                         )

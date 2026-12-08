@@ -51,6 +51,7 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
     onIrARegistro: () -> Unit,
     onIrAAdmin: () -> Unit,
+    onRecuperar: () -> Unit,
     onLoginExitoso: (String, String, String) -> Unit,
     viewModel: AuthViewModel = viewModel()
 ) {
@@ -212,8 +213,8 @@ fun LoginScreen(
                             onSuccess = { token ->
                                 onLoginExitoso(
                                     email.trim(),
-                                    password,
-                                    token
+                                    token,
+                                    viewModel.rol
                                 )
                             }
                         )
@@ -255,6 +256,10 @@ fun LoginScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        TextButton(onClick = onRecuperar) {
+            Text("¿Olvidaste tu contraseña?")
+        }
 
         TextButton(onClick = onIrARegistro) {
             Text(

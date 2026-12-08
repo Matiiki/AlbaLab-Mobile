@@ -50,11 +50,20 @@ class AuthViewModelTest {
     fun `registro con passwords distintas marca error de confirmacion`() {
         val viewModel = AuthViewModel()
 
-        viewModel.registrar("", "123456", "654321", {})
+        viewModel.registrar("", "Clave123", "Otra1234", {})
 
         assertNotNull(viewModel.errorEmail)
         assertNull(viewModel.errorPassword)
         assertNotNull(viewModel.errorConfirmarPassword)
+    }
+
+    @Test
+    fun `registro rechaza una clave solo numerica`() {
+        val viewModel = AuthViewModel { true }
+        viewModel.registrar("persona@example.com", "12345678", "12345678") {
+            org.junit.Assert.fail("El registro debe rechazar la contraseña")
+        }
+        assertEquals("La contraseña debe incluir al menos una letra y un número.", viewModel.errorPassword)
     }
 
     @Test
