@@ -53,6 +53,7 @@ fun AdminPanelScreen(
     viewModel: AdminViewModel,
     onEditarContenido: () -> Unit,
     onGestionarProductos: () -> Unit,
+    onGestionarCuentas: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     var emailNuevo by rememberSaveable { mutableStateOf("") }
@@ -107,6 +108,10 @@ fun AdminPanelScreen(
             ) {
                 Text("Salir")
             }
+        }
+
+        TextButton(onClick = onGestionarCuentas) {
+            Text("Gestionar roles de usuarios")
         }
 
         Spacer(modifier = Modifier.height(12.dp))

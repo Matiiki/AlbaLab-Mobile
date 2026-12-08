@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -35,6 +34,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +45,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.albalab.ui.viewmodel.CuentaViewModel
 import com.example.albalab.data.local.CompraEntity
 import com.example.albalab.data.remote.dto.ColaboradorResponse
 import java.text.NumberFormat
@@ -52,10 +62,13 @@ import java.util.Locale
 fun PerfilScreen(
     modifier: Modifier = Modifier,
     email: String,
-    passwordRaw: String,
     modoOscuro: Boolean,
     onModoOscuroChange: (Boolean) -> Unit,
     onCerrarSesion: () -> Unit,
+    token: String,
+    rol: String,
+    onGestionarCatalogo: () -> Unit,
+    onVerCuentas: () -> Unit,
     misColaboraciones: List<ColaboradorResponse> = emptyList(),
     totalColaborado: Int = 0,
     cantidadColaboraciones: Int = 0,
@@ -64,8 +77,41 @@ fun PerfilScreen(
     compras: List<CompraEntity> = emptyList(),
     onReintentarColaboraciones: () -> Unit = {}
 ) {
-    val passwordOculta = "*".repeat(passwordRaw.length)
     val colorScheme = MaterialTheme.colorScheme
+    val cuenta: CuentaViewModel = viewModel(key = "perfil")
+    var editando by rememberSaveable(token) { mutableStateOf(false) }
+    var nombre by rememberSaveable(token) { mutableStateOf("") }
+
+    DisposableEffect(cuenta, token) { onDispose { cuenta.limpiar() } }
+    LaunchedEffect(token) { if (token.isNotBlank()) cuenta.cargarPerfil(token) }
+
+    if (editando) {
+        AlertDialog(
+            onDismissRequest = { if (!cuenta.cargando) editando = false },
+            title = { Text("Editar perfil") },
+            text = {
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = { nombre = it },
+                    label = { Text("Nombre visible") },
+                    singleLine = true,
+                    isError = cuenta.error.isNotEmpty(),
+                    supportingText = {
+                        if (cuenta.error.isNotEmpty()) Text(cuenta.error)
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { cuenta.guardarPerfil(token, nombre) { editando = false } },
+                    enabled = !cuenta.cargando
+                ) { Text("Guardar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editando = false }, enabled = !cuenta.cargando) { Text("Cancelar") }
+            }
+        )
+    }
 
     Column(
         modifier = modifier
@@ -127,11 +173,26 @@ fun PerfilScreen(
                     valor = email
                 )
 
-                PerfilInfoRow(
-                    icono = Icons.Default.Lock,
-                    etiqueta = "Contraseña",
-                    valor = passwordOculta
-                )
+                cuenta.perfil?.nombre?.let {
+                    PerfilInfoRow(icono = Icons.Default.Person, etiqueta = "Nombre", valor = it)
+                }
+                if (!editando && cuenta.error.isNotEmpty() && cuenta.perfil == null) {
+                    Text(cuenta.error, color = colorScheme.error)
+                }
+                TextButton(
+                    onClick = {
+                        nombre = cuenta.perfil?.nombre.orEmpty()
+                        cuenta.limpiarError()
+                        editando = true
+                    },
+                    enabled = token.isNotBlank() && !cuenta.cargando
+                ) { Text("Editar perfil") }
+                if (rol == "CATALOGO") {
+                    TextButton(onClick = onGestionarCatalogo) { Text("Gestionar catálogo") }
+                }
+                if (rol == "SOPORTE") {
+                    TextButton(onClick = onVerCuentas) { Text("Consultar cuentas") }
+                }
             }
         }
 

@@ -12,12 +12,19 @@ import com.example.albalab.data.remote.dto.PagoWebpayResponse
 import com.example.albalab.model.Usuario
 import com.example.albalab.data.remote.dto.WebpayRequest
 import com.example.albalab.data.remote.dto.WebpayResponse
+import com.example.albalab.data.remote.dto.ActualizarPerfilRequest
+import com.example.albalab.data.remote.dto.CambiarRolRequest
+import com.example.albalab.data.remote.dto.ConfirmarRecuperacionRequest
+import com.example.albalab.data.remote.dto.CuentaResponse
+import com.example.albalab.data.remote.dto.SolicitarRecuperacionRequest
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 interface AlbalabApi {
     // Cambiamos Response<String> por Response<ResponseBody>
@@ -26,6 +33,31 @@ interface AlbalabApi {
 
     @POST("api/auth/login")
     suspend fun loginUsuario(@Body usuario: Usuario): Response<LoginResponse>
+
+    @POST("api/auth/recuperacion")
+    suspend fun solicitarRecuperacion(@Body request: SolicitarRecuperacionRequest): Response<Void>
+
+    @POST("api/auth/recuperacion/confirmar")
+    suspend fun confirmarRecuperacion(@Body request: ConfirmarRecuperacionRequest): Response<Void>
+
+    @GET("api/usuarios/me")
+    suspend fun obtenerPerfil(@Header("Authorization") authorization: String): Response<CuentaResponse>
+
+    @PUT("api/usuarios/me")
+    suspend fun actualizarPerfil(
+        @Header("Authorization") authorization: String,
+        @Body request: ActualizarPerfilRequest
+    ): Response<CuentaResponse>
+
+    @GET("api/usuarios")
+    suspend fun listarCuentas(@Header("Authorization") authorization: String): Response<List<CuentaResponse>>
+
+    @PUT("api/usuarios/{id}/rol")
+    suspend fun cambiarRol(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: Long,
+        @Body request: CambiarRolRequest
+    ): Response<CuentaResponse>
 
     @GET("api/colaboradores/mios")
     suspend fun obtenerMisColaboraciones(

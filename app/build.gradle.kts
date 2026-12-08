@@ -1,7 +1,39 @@
 plugins {
+    jacoco
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+jacoco {
+    toolVersion = "0.8.13"
+}
+
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
+}
+
+tasks.register<JacocoReport>("coverageDebugLogic") {
+    group = "verification"
+    description = "Genera cobertura JVM de la lógica de AlbaLab."
+    dependsOn("testDebugUnitTest")
+    executionData.from(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"))
+    classDirectories.from(fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+        include(
+            "com/example/albalab/ui/viewmodel/**",
+            "com/example/albalab/data/repository/**",
+            "com/example/albalab/core/**",
+            "com/example/albalab/data/remote/ApiErrorsKt*",
+            "com/example/albalab/data/remote/RetrofitClient*"
+        )
+    })
+    sourceDirectories.from("src/main/java")
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+    }
 }
 
 android {
@@ -76,6 +108,8 @@ dependencies {
 
     // TEST
     testImplementation(libs.junit)
+    testImplementation("io.mockk:mockk:1.13.17")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -14,7 +14,7 @@ class AppViewModelTest {
         assertEquals("Inicio", viewModel.pantallaActual)
         assertEquals("Inicio", viewModel.pantallaPostLogin)
         assertEquals("", viewModel.emailLogueado)
-        assertEquals("", viewModel.passwordLogueada)
+        assertEquals("USER", viewModel.rolLogueado)
         assertEquals("", viewModel.tokenLogueado)
         assertEquals("Carrito", viewModel.webpayOrigen)
         assertEquals(0, viewModel.pagoWebpayId)
@@ -22,29 +22,29 @@ class AppViewModelTest {
     }
 
     @Test
-    fun `iniciar sesion guarda email password y token`() {
+    fun `iniciar sesion guarda email token y rol`() {
         val viewModel = AppViewModel()
 
         viewModel.iniciarSesion(
             email = "felipe@gmai.com",
-            password = "hola1234",
-            token = "jwt-de-prueba"
+            token = "jwt-de-prueba",
+            rol = "CATALOGO"
         )
 
         assertEquals("felipe@gmai.com", viewModel.emailLogueado)
-        assertEquals("hola1234", viewModel.passwordLogueada)
+        assertEquals("CATALOGO", viewModel.rolLogueado)
         assertEquals("jwt-de-prueba", viewModel.tokenLogueado)
     }
 
     @Test
     fun `cerrar sesion limpia los datos de autenticacion`() {
         val viewModel = AppViewModel()
-        viewModel.iniciarSesion("matias@gmail.com", "hola1234", "jwt")
+        viewModel.iniciarSesion("matias@gmail.com", "jwt", "SOPORTE")
 
         viewModel.cerrarSesion()
 
         assertEquals("", viewModel.emailLogueado)
-        assertEquals("", viewModel.passwordLogueada)
+        assertEquals("USER", viewModel.rolLogueado)
         assertEquals("", viewModel.tokenLogueado)
     }
 

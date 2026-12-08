@@ -13,7 +13,9 @@ import com.example.albalab.data.remote.dto.Administrador
 import com.example.albalab.data.remote.RetrofitClient
 import kotlinx.coroutines.launch
 
-class AdminViewModel : ViewModel() {
+class AdminViewModel(
+    private val emailValido: (String) -> Boolean = { Patterns.EMAIL_ADDRESS.matcher(it).matches() }
+) : ViewModel() {
 
     var admins by mutableStateOf<List<Administrador>>(emptyList())
         private set
@@ -58,7 +60,7 @@ class AdminViewModel : ViewModel() {
             return
         }
 
-        if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
+        if (!emailValido(correo)) {
             mensajeError = "Ingresa un correo válido"
             return
         }
@@ -264,6 +266,6 @@ class AdminViewModel : ViewModel() {
     }
 
     private fun correoValido(correo: String): Boolean {
-        return correo.isNotEmpty() && Patterns.EMAIL_ADDRESS.matcher(correo).matches()
+        return correo.isNotEmpty() && emailValido(correo)
     }
 }

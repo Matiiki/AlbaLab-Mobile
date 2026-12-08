@@ -20,9 +20,10 @@ class AppViewModel : ViewModel() {
 
     var emailLogueado by mutableStateOf("")
 
-    var passwordLogueada by mutableStateOf("")
-
     var tokenLogueado by mutableStateOf("")
+
+    var rolLogueado by mutableStateOf("USER")
+        private set
 
     var webpayOrigen by mutableStateOf("Carrito")
 
@@ -39,16 +40,16 @@ class AppViewModel : ViewModel() {
 
     val carrito = mutableStateListOf<ProductoModel>()
 
-    fun iniciarSesion(email: String, password: String, token: String) {
+    fun iniciarSesion(email: String, token: String, rol: String = "USER") {
         emailLogueado = email
-        passwordLogueada = password
         tokenLogueado = token
+        rolLogueado = rol
     }
 
     fun cerrarSesion() {
         emailLogueado = ""
-        passwordLogueada = ""
         tokenLogueado = ""
+        rolLogueado = "USER"
     }
 
     fun navegarAWebpay(origen: String, montoDonacion: Int = 0) {

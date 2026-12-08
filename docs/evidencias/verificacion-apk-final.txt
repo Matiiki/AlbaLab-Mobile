@@ -1,0 +1,22 @@
+AlbaLab Mobile - APK release de entrega
+Archivo: app/release/app-release.apk
+SHA-256 del archivo: 1AD4ABF3290CF045515E60A21502EEAFEFA917C4E8CA39AE0981AFCC8C9B8570
+El certificado coincide con el APK anterior.
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=AlbaLab Mobile MAT&FEL, OU=Albalab Mobile, O=AlbaLab Mobile, L=Santiago, ST=Region Metropolitana, C=CL
+Signer #1 certificate SHA-256 digest: 90761875a4fd115b7c50905d711be24c58b2af9a340388a4486c60dd92b4c5d2
+Signer #1 certificate SHA-1 digest: 84fd024f80198fa6e8661ab183bac9de21256f75
+Signer #1 certificate MD5 digest: 54227d8eaa5e6a46d6d100c71bc8f140
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: e3a7d64c522e5db30ef42767dbbf47de9c54f2c2a8b80443449d3e404d5349ae
+Signer #1 public key SHA-1 digest: 215976c7f888723b8901ef45763a9ba9bcf889a6
+Signer #1 public key MD5 digest: 0689bd0c0c2db770384237b9b25efc86
